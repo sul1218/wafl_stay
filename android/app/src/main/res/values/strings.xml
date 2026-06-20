@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">와플스테이2.0</string>
+    <string name="facebook_app_id">545940297746150</string>
+    <string name="fb_login_protocol_scheme">fb545940297746150</string>
+    <string name="facebook_client_token">424a56d35b970d0910c47f3e00ffd329</string>
+    <string name="kakao_app_key">c30f0edc49dc3af0c685d091cc2e80a0</string>
+</resources>

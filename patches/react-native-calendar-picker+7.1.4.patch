@@ -1,0 +1,1465 @@
+diff --git a/node_modules/react-native-calendar-picker/CalendarPicker/DaysGridView.js b/node_modules/react-native-calendar-picker/CalendarPicker/DaysGridView.js
+index 7222334..403251d 100644
+--- a/node_modules/react-native-calendar-picker/CalendarPicker/DaysGridView.js
++++ b/node_modules/react-native-calendar-picker/CalendarPicker/DaysGridView.js
+@@ -1,23 +1,18 @@
+-import React, { Component } from 'react';
+-import { View } from 'react-native';
+-import PropTypes from 'prop-types';
+-import { stylePropType } from './localPropTypes';
+-import Day from './Day';
+-import EmptyDay from './EmptyDay';
+-import { Utils } from './Utils';
+-import moment from 'moment';
++import React, { Component } from "react";
++import { Text, View } from "react-native";
++import PropTypes from "prop-types";
++import { stylePropType } from "./localPropTypes";
++import Day from "./Day";
++import EmptyDay from "./EmptyDay";
++import { Utils } from "./Utils";
++import moment from "moment";
+ 
+ export default class DaysGridView extends Component {
+   constructor(props) {
+     super(props);
+ 
+-    this.initMonthSettings = props => {
+-      const {
+-        month,
+-        year,
+-        showDayStragglers,
+-        firstDay = 0,
+-      } = props;
++    this.initMonthSettings = (props) => {
++      const { month, year, showDayStragglers, firstDay = 0 } = props;
+ 
+       // Retrieve total days in this month & year, accounting for leap years.
+       const numDaysInMonth = Utils.getDaysInMonth(month, year);
+@@ -44,7 +39,10 @@ export default class DaysGridView extends Component {
+       const firstWeekDay = firstDayOfMonth.isoWeekday();
+ 
+       // Determine starting index based on first day of week prop.
+-      const startIndex = (firstDay > 0) ? (firstWeekDay + Utils.FIRST_DAY_OFFSETS[firstDay]) % 7 : firstWeekDay;
++      const startIndex =
++        firstDay > 0
++          ? (firstWeekDay + Utils.FIRST_DAY_OFFSETS[firstDay]) % 7
++          : firstWeekDay;
+ 
+       return {
+         maxWeekRows: 6,
+@@ -67,7 +65,10 @@ export default class DaysGridView extends Component {
+   componentDidUpdate(prevProps) {
+     // Optimize re-renders by checking props, with special handling for selected dates.
+     // Shallow compare prop changes, excluding selected dates.
+-    const propDiffs = Utils.shallowDiff(this.props, prevProps, ['selectedStartDate', 'selectedEndDate']);
++    const propDiffs = Utils.shallowDiff(this.props, prevProps, [
++      "selectedStartDate",
++      "selectedEndDate",
++    ]);
+     if (propDiffs.length) {
+       // Recreate days
+       const monthSettings = this.initMonthSettings(this.props);
+@@ -75,43 +76,52 @@ export default class DaysGridView extends Component {
+         monthSettings,
+         daysGrid: this.generateDaysGrid(monthSettings),
+       });
+-    }
+-    else {
++    } else {
+       // Update daysGrid entries when selected date(s) affect this month.
+       const { selectedStartDate, selectedEndDate } = this.props;
+-      const { selectedStartDate: prevSelStart, selectedEndDate: prevSelEnd } = prevProps;
++      const { selectedStartDate: prevSelStart, selectedEndDate: prevSelEnd } =
++        prevProps;
+       const { firstDayOfMonth } = this.state.monthSettings;
+       const isSelectedDiff =
+-        !Utils.compareDates(selectedStartDate, prevSelStart, 'day') ||
+-        !Utils.compareDates(selectedEndDate, prevSelEnd, 'day');
++        !Utils.compareDates(selectedStartDate, prevSelStart, "day") ||
++        !Utils.compareDates(selectedEndDate, prevSelEnd, "day");
+       // Check that selected date(s) match this month.
+-      if (isSelectedDiff && (
+-        Utils.compareDates(selectedStartDate, firstDayOfMonth, 'month') ||
+-          Utils.compareDates(selectedEndDate, firstDayOfMonth, 'month') ||
+-          Utils.compareDates(prevSelStart, firstDayOfMonth, 'month') ||
+-          Utils.compareDates(prevSelEnd, firstDayOfMonth, 'month') ))
+-      {
++      if (
++        isSelectedDiff &&
++        (Utils.compareDates(selectedStartDate, firstDayOfMonth, "month") ||
++          Utils.compareDates(selectedEndDate, firstDayOfMonth, "month") ||
++          Utils.compareDates(prevSelStart, firstDayOfMonth, "month") ||
++          Utils.compareDates(prevSelEnd, firstDayOfMonth, "month"))
++      ) {
+         // Range selection potentially affects all dates in the month. Recreate.
+         if (this.props.allowRangeSelection) {
+           this.setState({
+             daysGrid: this.generateDaysGrid(this.state.monthSettings),
+           });
+-        }
+-        else {
++        } else {
+           // Search for affected dates and modify those only
+           const daysGrid = [...this.state.daysGrid];
+           const { year } = this.props;
+-          for (let i = 0; i <daysGrid.length; i++) {
+-            for (let j = 0; j <daysGrid[i].length; j++) {
++          for (let i = 0; i < daysGrid.length; i++) {
++            for (let j = 0; j < daysGrid[i].length; j++) {
+               const { month, day } = daysGrid[i][j];
+               // Empty days and stragglers can't be selected.
+-              if (month === undefined) { continue; }
++              if (month === undefined) {
++                continue;
++              }
+               // Check single date
+               const thisDay = { year, month, day };
+-              const isSelected = Utils.compareDates(selectedStartDate, thisDay, 'day');
+-              const isPrevSelected = Utils.compareDates(prevSelStart, thisDay, 'day');
+-              if (isSelected || isPrevSelected)
+-              {
++              const isSelected = Utils.compareDates(
++                selectedStartDate,
++                thisDay,
++                "day",
++              );
++              const isPrevSelected = Utils.compareDates(
++                prevSelStart,
++                thisDay,
++                "day",
++              );
++              if (isSelected || isPrevSelected) {
+                 daysGrid[i][j] = this.renderDayInCurrentMonth(day);
+               }
+             }
+@@ -123,32 +133,21 @@ export default class DaysGridView extends Component {
+   }
+ 
+   renderDayInCurrentMonth(day) {
+-    return ({
++    return {
+       day,
+       month: this.props.month,
+-      component: (
+-        <Day
+-          key={day}
+-          day={day}
+-          {...this.props}
+-        />
+-      ),
+-    });
++      component: <Day key={day} day={day} {...this.props} />,
++    };
+   }
+ 
+   renderEmptyDay(key) {
+-    return ({
+-      component: (
+-        <EmptyDay
+-          key={'empty' + key}
+-          styles={this.props.styles}
+-        />
+-      ),
+-    });
++    return {
++      component: <EmptyDay key={"empty" + key} styles={this.props.styles} />,
++    };
+   }
+ 
+-  renderDayStraggler({key, day}) {
+-    return ({
++  renderDayStraggler({ key, day }) {
++    return {
+       day,
+       // month doesn't matter for stragglers as long as isn't set to current month
+       component: (
+@@ -160,18 +159,18 @@ export default class DaysGridView extends Component {
+           disabledDatesTextStyle={this.props.disabledDatesTextStyle}
+           textStyle={this.props.textStyle}
+         />
+-      )
+-    });
++      ),
++    };
+   }
+ 
+   // Create grid of days.
+-  generateDaysGrid = params => {
++  generateDaysGrid = (params) => {
+     const {
+       numDaysInWeek,
+       maxWeekRows,
+       startIndex,
+       numDaysInMonth,
+-      numDaysInPrevMonth
++      numDaysInPrevMonth,
+     } = params;
+     let daysGrid = [[]];
+     let dayOfMonth = 1;
+@@ -190,50 +189,236 @@ export default class DaysGridView extends Component {
+               daysGrid[i].push(this.renderDayInCurrentMonth(dayOfMonth++));
+             }
+           } else {
+-            const key = '' + i + j;
+-            daysGrid[i].push(this.props.showDayStragglers ?
+-              // Show previous month's days
+-              this.renderDayStraggler({
+-                key,
+-                day: numDaysInPrevMonth - startIndex + j + 1,
+-              })
+-              :
+-              //... otherwise blank
+-              this.renderEmptyDay(key)
++            const key = "" + i + j;
++            daysGrid[i].push(
++              this.props.showDayStragglers
++                ? // Show previous month's days
++                  this.renderDayStraggler({
++                    key,
++                    day: numDaysInPrevMonth - startIndex + j + 1,
++                  })
++                : //... otherwise blank
++                  this.renderEmptyDay(key),
+             );
+           }
+         } else {
+           if (dayOfMonth <= numDaysInMonth) {
+             lastFilledRow = i;
+             daysGrid[i].push(this.renderDayInCurrentMonth(dayOfMonth++));
+-          }
+-          else {
++          } else {
+             if (this.props.showDayStragglers && i <= lastFilledRow) {
+               // Show next month's days
+-              daysGrid[i].push(this.renderDayStraggler({
+-                key: '' + i + j,
+-                day: dayNextMonth++,
+-              }));
++              daysGrid[i].push(
++                this.renderDayStraggler({
++                  key: "" + i + j,
++                  day: dayNextMonth++,
++                }),
++              );
+             }
+           }
+         }
+       }
+     }
+     return daysGrid;
+-  }
++  };
+ 
+   render() {
+     const { styles } = this.props;
+     const { daysGrid } = this.state;
+     const renderedDaysGrid = daysGrid.map((weekRow, i) => (
+       <View key={i} style={styles.weekRow}>
+-        { weekRow.map(day => day.component ) }
++        {weekRow.map((day) => day.component)}
+       </View>
+     ));
++    let content;
++    switch (this.props?.month + 1) {
++      case 1:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Jan`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 2:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Feb`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 3:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Mar`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 4:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Apr`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 5:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} May`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 6:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Jun`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 7:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Jul`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 8:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Aug`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 9:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Sep`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 10:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Oct`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 11:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Nov`} {this.props?.year}
++          </Text>
++        );
++        break;
++      case 12:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Dec`} {this.props?.year}
++          </Text>
++        );
++        break;
++      default:
++        content = (
++          <Text
++            style={{
++              alignSelf: "center",
++              color: "#000",
++              padding: 5,
++              marginTop: 10,
++            }}
++          >
++            {`${this.props?.month + 1} Diff`} , {this.props?.year}
++          </Text>
++        );
++    }
+ 
+     return (
+       <View style={styles.daysWrapper}>
+-        { renderedDaysGrid }
++        {content}
++        {renderedDaysGrid}
+       </View>
+     );
+   }
+@@ -253,16 +438,18 @@ DaysGridView.propTypes = {
+   selectedDayTextStyle: stylePropType,
+   customDatesStyles: PropTypes.oneOfType([
+     PropTypes.func,
+-    PropTypes.arrayOf(PropTypes.shape({
+-      date: PropTypes.oneOfType([
+-        PropTypes.string,
+-        PropTypes.instanceOf(Date),
+-        PropTypes.instanceOf(moment)
+-      ]),
+-      containerStyle: stylePropType,
+-      style: stylePropType,
+-      textStyle: stylePropType,
+-    })),
++    PropTypes.arrayOf(
++      PropTypes.shape({
++        date: PropTypes.oneOfType([
++          PropTypes.string,
++          PropTypes.instanceOf(Date),
++          PropTypes.instanceOf(moment),
++        ]),
++        containerStyle: stylePropType,
++        style: stylePropType,
++        textStyle: stylePropType,
++      }),
++    ),
+   ]),
+   disabledDates: PropTypes.oneOfType([PropTypes.array, PropTypes.func]),
+   disabledDatesTextStyle: stylePropType,
+diff --git a/node_modules/react-native-calendar-picker/CalendarPicker/Scroller.js b/node_modules/react-native-calendar-picker/CalendarPicker/Scroller.js
+index ce51526..e24bb99 100644
+--- a/node_modules/react-native-calendar-picker/CalendarPicker/Scroller.js
++++ b/node_modules/react-native-calendar-picker/CalendarPicker/Scroller.js
+@@ -5,11 +5,15 @@
+ // it's fed is finite. Hence the data must be shifted at the ends to appear as
+ // an infinite scroller.
+ 
+-import React, { Component } from 'react';
+-import { View, Platform } from 'react-native';
+-import PropTypes from 'prop-types';
+-import { RecyclerListView, DataProvider, LayoutProvider } from 'recyclerlistview';
+-import moment from 'moment';
++import React, { Component } from "react";
++import { View, Platform } from "react-native";
++import PropTypes from "prop-types";
++import {
++  RecyclerListView,
++  DataProvider,
++  LayoutProvider,
++} from "recyclerlistview";
++import moment from "moment";
+ 
+ export default class CalendarScroller extends Component {
+   static propTypes = {
+@@ -23,7 +27,7 @@ export default class CalendarScroller extends Component {
+     horizontal: PropTypes.bool,
+     updateMonthYear: PropTypes.func,
+     onMonthChange: PropTypes.func,
+-  }
++  };
+ 
+   static defaultProps = {
+     data: [],
+@@ -33,7 +37,7 @@ export default class CalendarScroller extends Component {
+   constructor(props) {
+     super(props);
+ 
+-    this.updateLayout = dims => {
++    this.updateLayout = (dims) => {
+       const itemWidth = dims.containerWidth;
+       let itemHeight = dims.containerHeight;
+       if (dims.dayWrapper && dims.dayWrapper.height) {
+@@ -45,9 +49,11 @@ export default class CalendarScroller extends Component {
+         (type, dim) => {
+           dim.width = itemWidth;
+           dim.height = itemHeight;
+-        }
++        },
+       );
+ 
++      
++
+       return { layoutProvider, itemHeight, itemWidth };
+     };
+ 
+@@ -55,7 +61,7 @@ export default class CalendarScroller extends Component {
+       return r1 !== r2;
+     });
+ 
+-    this.updateMonthsData = data => {
++    this.updateMonthsData = (data) => {
+       return {
+         data,
+         numMonths: data.length,
+@@ -71,29 +77,35 @@ export default class CalendarScroller extends Component {
+   }
+ 
+   shouldComponentUpdate(prevProps, prevState) {
+-    return this.state.data !== prevState.data ||
++    return (
++      this.state.data !== prevState.data ||
+       this.state.itemHeight !== prevState.itemHeight ||
+       this.state.itemWidth !== prevState.itemWidth ||
+-      this.props.renderMonthParams !== prevProps.renderMonthParams;
++      this.props.renderMonthParams !== prevProps.renderMonthParams
++    );
+   }
+ 
+   componentDidUpdate(prevProps) {
+     let newState = {};
+     let updateState = false;
+ 
+-    if (this.props.renderMonthParams.styles !== prevProps.renderMonthParams.styles) {
++    if (
++      this.props.renderMonthParams.styles !== prevProps.renderMonthParams.styles
++    ) {
+       updateState = true;
+       newState = this.updateLayout(this.props.renderMonthParams.styles);
+     }
+ 
+     if (this.props.data !== prevProps.data) {
+       updateState = true;
+-      newState = {...newState, ...this.updateMonthsData(this.props.data)};
++      newState = { ...newState, ...this.updateMonthsData(this.props.data) };
+     }
+ 
+-    if (Platform.OS === 'android' &&
+-        this.props.renderMonthParams.selectedStartDate !== prevProps.renderMonthParams.selectedStartDate)
+-    {
++    if (
++      Platform.OS === "android" &&
++      this.props.renderMonthParams.selectedStartDate !==
++        prevProps.renderMonthParams.selectedStartDate
++    ) {
+       // Android unexpectedly jumps to previous month on first selected date.
+       // Scroll RLV to selected date's month.
+       this.goToDate(this.props.renderMonthParams.selectedStartDate, 100);
+@@ -107,17 +119,16 @@ export default class CalendarScroller extends Component {
+   goToDate = (date, delay) => {
+     const data = this.state.data;
+     for (let i = 0; i < data.length; i++) {
+-      if (data[i].isSame(date, 'month')) {
++      if (data[i].isSame(date, "month")) {
+         if (delay) {
+-          setTimeout(() =>  this.rlv && this.rlv.scrollToIndex(i, false), delay);
+-        }
+-        else {
++          setTimeout(() => this.rlv && this.rlv.scrollToIndex(i, false), delay);
++        } else {
+           this.rlv && this.rlv.scrollToIndex(i, false);
+         }
+         break;
+       }
+     }
+-  }
++  };
+ 
+   // Scroll left, guarding against start index.
+   scrollLeft = () => {
+@@ -127,48 +138,54 @@ export default class CalendarScroller extends Component {
+     }
+     const newIndex = Math.max(currentIndex - numVisibleItems, 0);
+     this.rlv && this.rlv.scrollToIndex(newIndex, true);
+-  }
++  };
+ 
+   // Scroll right, guarding against end index.
+   scrollRight = () => {
+     const { currentIndex, numVisibleItems, numMonths } = this.state;
+     const newIndex = Math.min(currentIndex + numVisibleItems, numMonths - 1);
+     this.rlv && this.rlv.scrollToIndex(newIndex, true);
+-  }
++  };
+ 
+   // Shift dates when end of list is reached.
+-  shiftMonthsForward = currentMonth => {
++  shiftMonthsForward = (currentMonth) => {
+     this.shiftMonths(currentMonth, this.state.numMonths / 3);
+-  }
++  };
+ 
+   // Shift dates when beginning of list is reached.
+-  shiftMonthsBackward = currentMonth => {
+-    this.shiftMonths(currentMonth, this.state.numMonths * 2/3);
+-  }
++  shiftMonthsBackward = (currentMonth) => {
++    this.shiftMonths(currentMonth, (this.state.numMonths * 2) / 3);
++  };
+ 
+   shiftMonths = (currentMonth, offset) => {
+     const prevVisMonth = currentMonth.clone();
+-    const newStartMonth = prevVisMonth.clone().subtract(Math.floor(offset), 'months');
++    const newStartMonth = prevVisMonth
++      .clone()
++      .subtract(Math.floor(offset), "months");
+     this.updateMonths(prevVisMonth, newStartMonth);
+-  }
++  };
+ 
+   updateMonths = (prevVisMonth, newStartMonth) => {
+     if (this.shifting) {
+       return;
+     }
+-    const {
+-      minDate,
+-      maxDate,
+-      restrictMonthNavigation,
+-    } = this.props;
++    const { minDate, maxDate, restrictMonthNavigation } = this.props;
+     const data = [];
+     let _newStartMonth = newStartMonth;
+-    if (minDate && restrictMonthNavigation && newStartMonth.isBefore(minDate, 'month')) {
++    if (
++      minDate &&
++      restrictMonthNavigation &&
++      newStartMonth.isBefore(minDate, "month")
++    ) {
+       _newStartMonth = moment(minDate);
+     }
+     for (let i = 0; i < this.state.numMonths; i++) {
+-      let date = _newStartMonth.clone().add(i, 'months');
+-      if (maxDate && restrictMonthNavigation && date.isAfter(maxDate, 'month')) {
++      let date = _newStartMonth.clone().add(i, "months");
++      if (
++        maxDate &&
++        restrictMonthNavigation &&
++        date.isAfter(maxDate, "month")
++      ) {
+         break;
+       }
+       data.push(date);
+@@ -180,7 +197,7 @@ export default class CalendarScroller extends Component {
+ 
+     // Scroll to previous date
+     for (let i = 0; i < data.length; i++) {
+-      if (data[i].isSame(prevVisMonth, 'month')) {
++      if (data[i].isSame(prevVisMonth, "month")) {
+         this.shifting = true;
+         this.rlv && this.rlv.scrollToIndex(i, false);
+         // RecyclerListView sometimes returns position to old index after
+@@ -196,20 +213,13 @@ export default class CalendarScroller extends Component {
+       data,
+       dataProvider: this.dataProvider.cloneWithRows(data),
+     });
+-  }
++  };
+ 
+   // Track which dates are visible.
+   onVisibleIndicesChanged = (all, now) => {
+-    const {
+-      data,
+-      numMonths,
+-      currentMonth: _currentMonth,
+-    } = this.state;
++    const { data, numMonths, currentMonth: _currentMonth } = this.state;
+ 
+-    const {
+-      updateMonthYear,
+-      onMonthChange,
+-    } = this.props;
++    const { updateMonthYear, onMonthChange } = this.props;
+ 
+     // "now" contains the inflight indices, whereas "all" reflects indices
+     // after scrolling has settled. Prioritize "now" for faster header updates.
+@@ -218,7 +228,7 @@ export default class CalendarScroller extends Component {
+ 
+     // Fire month/year update on month changes.  This is
+     // necessary for the header and onMonthChange updates.
+-    if (!_currentMonth || !_currentMonth.isSame(currentMonth, 'month')) {
++    if (!_currentMonth || !_currentMonth.isSame(currentMonth, "month")) {
+       const currMonth = currentMonth && currentMonth.clone();
+       onMonthChange && onMonthChange(currMonth);
+     }
+@@ -234,21 +244,22 @@ export default class CalendarScroller extends Component {
+       currentMonth,
+       currentIndex,
+     });
+-  }
++  };
+ 
+-  onLayout = event => {
++  onLayout = (event) => {
+     const containerWidth = event.nativeEvent.layout.width;
+     this.setState({
+       numVisibleItems: Math.floor(containerWidth / this.state.itemWidth),
+       ...this.updateLayout(this.props.renderMonthParams.styles),
+     });
+-  }
++  };
+ 
+   rowRenderer = (type, rowMonth, i, extState) => {
+     const { updateMonthYear, renderMonth } = this.props;
+-    const { currentMonth: month, currentYear: year } = updateMonthYear(rowMonth);
+-    return renderMonth && renderMonth({...extState, month, year});
+-  }
++    const { currentMonth: month, currentYear: year } =
++      updateMonthYear(rowMonth);
++    return renderMonth && renderMonth({ ...extState, month, year });
++  };
+ 
+   render() {
+     const {
+@@ -263,9 +274,9 @@ export default class CalendarScroller extends Component {
+       return null;
+     }
+     return (
+-      <View style={{ width, height }} onLayout={this.onLayout}>
++      <View style={{ height:'100%' }}>
+         <RecyclerListView
+-          ref={rlv => this.rlv = rlv}
++          ref={(rlv) => (this.rlv = rlv)}
+           layoutProvider={layoutProvider}
+           dataProvider={dataProvider}
+           rowRenderer={this.rowRenderer}
+diff --git a/node_modules/react-native-calendar-picker/CalendarPicker/index.js b/node_modules/react-native-calendar-picker/CalendarPicker/index.js
+index 0d30414..0705698 100644
+--- a/node_modules/react-native-calendar-picker/CalendarPicker/index.js
++++ b/node_modules/react-native-calendar-picker/CalendarPicker/index.js
+@@ -1,14 +1,14 @@
+-import React, { Component } from 'react';
+-import { View, Dimensions } from 'react-native';
+-import { makeStyles } from './makeStyles';
+-import { Utils } from './Utils';
+-import HeaderControls from './HeaderControls';
+-import Weekdays from './Weekdays';
+-import DaysGridView from './DaysGridView';
+-import MonthSelector from './MonthSelector';
+-import YearSelector from './YearSelector';
+-import Scroller from './Scroller';
+-import moment from 'moment';
++import React, { Component } from "react";
++import { View, Dimensions } from "react-native";
++import { makeStyles } from "./makeStyles";
++import { Utils } from "./Utils";
++import HeaderControls from "./HeaderControls";
++import Weekdays from "./Weekdays";
++import DaysGridView from "./DaysGridView";
++import MonthSelector from "./MonthSelector";
++import YearSelector from "./YearSelector";
++import Scroller from "./Scroller";
++import moment from "moment";
+ 
+ export default class CalendarPicker extends Component {
+   constructor(props) {
+@@ -17,8 +17,9 @@ export default class CalendarPicker extends Component {
+     this.state = {
+       currentMonth: null,
+       currentYear: null,
+-      currentView: props.initialView || 'days',
+-      selectedStartDate: props.selectedStartDate && moment(props.selectedStartDate),
++      currentView: props.initialView || "days",
++      selectedStartDate:
++        props.selectedStartDate && moment(props.selectedStartDate),
+       selectedEndDate: props.selectedEndDate && moment(props.selectedEndDate),
+       minDate: props.minDate && moment(props.minDate),
+       maxDate: props.maxDate && moment(props.maxDate),
+@@ -26,7 +27,10 @@ export default class CalendarPicker extends Component {
+       ...this.updateScaledStyles(props),
+       ...this.updateMonthYear(props.initialDate),
+       ...this.updateDisabledDates(props.disabledDates),
+-      ...this.updateMinMaxRanges(props.minRangeDuration, props.maxRangeDuration),
++      ...this.updateMinMaxRanges(
++        props.minRangeDuration,
++        props.maxRangeDuration,
++      ),
+       ...this.createMonths(props, {}),
+     };
+     this.state.renderMonthParams = this.createMonthProps(this.state);
+@@ -37,18 +41,18 @@ export default class CalendarPicker extends Component {
+     scaleFactor: 375,
+     scrollable: false,
+     onDateChange: () => {
+-      console.log('onDateChange() not provided');
++      console.log("onDateChange() not provided");
+     },
+     enableDateChange: true,
+     headingLevel: 1,
+-    sundayColor: '#FFFFFF',
++    sundayColor: "#FFFFFF",
+     customDatesStyles: [],
+-    previousTitle: 'Previous',
+-    nextTitle: 'Next',
+-    selectMonthTitle: 'Select Month in ',
+-    selectYearTitle: 'Select Year',
++    previousTitle: "Previous",
++    nextTitle: "Next",
++    selectMonthTitle: "Select Month in ",
++    selectYearTitle: "Select Year",
+     horizontal: true,
+-    selectedDayStyle : null,
++    selectedDayStyle: null,
+     selectedRangeStartStyle: null,
+     selectedRangeEndStyle: null,
+     selectedRangeStyle: null,
+@@ -67,19 +71,20 @@ export default class CalendarPicker extends Component {
+     }
+ 
+     let newMonthYear = {};
+-    if (!moment(prevProps.initialDate).isSame(this.props.initialDate, 'day')) {
++    if (!moment(prevProps.initialDate).isSame(this.props.initialDate, "day")) {
+       newMonthYear = this.updateMonthYear(this.props.initialDate);
+       doStateUpdate = true;
+     }
+ 
+     let selectedDateRanges = {};
+     const { selectedStartDate, selectedEndDate } = this.props;
+-    if (selectedStartDate !== prevProps.selectedStartDate ||
+-        selectedEndDate !== prevProps.selectedEndDate
++    if (
++      selectedStartDate !== prevProps.selectedStartDate ||
++      selectedEndDate !== prevProps.selectedEndDate
+     ) {
+       selectedDateRanges = {
+         selectedStartDate: selectedStartDate && moment(selectedStartDate),
+-        selectedEndDate: selectedEndDate && moment(selectedEndDate)
++        selectedEndDate: selectedEndDate && moment(selectedEndDate),
+       };
+       doStateUpdate = true;
+     }
+@@ -91,17 +96,22 @@ export default class CalendarPicker extends Component {
+     }
+ 
+     let rangeDurations = {};
+-    if (prevProps.minRangeDuration !== this.props.minRangeDuration ||
+-        prevProps.maxRangeDuration !== this.props.maxRangeDuration
++    if (
++      prevProps.minRangeDuration !== this.props.minRangeDuration ||
++      prevProps.maxRangeDuration !== this.props.maxRangeDuration
+     ) {
+-      const {minRangeDuration, maxRangeDuration} = this.props;
+-      rangeDurations = this.updateMinMaxRanges(minRangeDuration, maxRangeDuration);
++      const { minRangeDuration, maxRangeDuration } = this.props;
++      rangeDurations = this.updateMinMaxRanges(
++        minRangeDuration,
++        maxRangeDuration,
++      );
+       doStateUpdate = true;
+     }
+ 
+     let minMaxDates = {};
+-    if (prevProps.minDate !== this.props.minDate ||
+-        prevProps.minDate !== this.props.minDate
++    if (
++      prevProps.minDate !== this.props.minDate ||
++      prevProps.minDate !== this.props.minDate
+     ) {
+       minMaxDates.minDate = this.props.minDate && moment(this.props.minDate);
+       minMaxDates.maxDate = this.props.maxDate && moment(this.props.maxDate);
+@@ -123,13 +133,13 @@ export default class CalendarPicker extends Component {
+         ...minMaxDates,
+       };
+       let renderMonthParams = {};
+-      const _state = {...this.state, ...newState};
++      const _state = { ...this.state, ...newState };
+       renderMonthParams = this.createMonthProps(_state);
+-      this.setState({...newState, renderMonthParams});
++      this.setState({ ...newState, renderMonthParams });
+     }
+   }
+ 
+-  updateScaledStyles = props => {
++  updateScaledStyles = (props) => {
+     const {
+       scaleFactor,
+       selectedDayColor,
+@@ -137,12 +147,12 @@ export default class CalendarPicker extends Component {
+       todayBackgroundColor,
+       width,
+       height,
+-      dayShape
++      dayShape,
+     } = props;
+ 
+     // The styles in makeStyles are intially scaled to this width
+-    const containerWidth = width ? width : Dimensions.get('window').width;
+-    const containerHeight = height ? height : Dimensions.get('window').height;
++    const containerWidth = width ? width : Dimensions.get("window").width;
++    const containerHeight = height ? height : Dimensions.get("window").height;
+     return {
+       styles: makeStyles({
+         containerWidth,
+@@ -151,39 +161,38 @@ export default class CalendarPicker extends Component {
+         selectedDayColor,
+         selectedDayTextColor,
+         todayBackgroundColor,
+-        dayShape
+-      })
++        dayShape,
++      }),
+     };
+-  }
++  };
+ 
+   updateMonthYear = (initialDate = this.props.initialDate, updateState) => {
+     const newState = {
+       currentMonth: parseInt(moment(initialDate).month()),
+-      currentYear: parseInt(moment(initialDate).year())
++      currentYear: parseInt(moment(initialDate).year()),
+     };
+     if (updateState) {
+       this.setState(newState);
+     }
+     return newState;
+-  }
++  };
+ 
+   updateDisabledDates = (_disabledDates = []) => {
+     let disabledDates = [];
+     if (_disabledDates) {
+       if (Array.isArray(_disabledDates)) {
+         // Convert input date into timestamp
+-        _disabledDates.map(date => {
++        _disabledDates.map((date) => {
+           let thisDate = moment(date);
+           thisDate.set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+           disabledDates.push(thisDate.valueOf());
+         });
+-      }
+-      else if (_disabledDates instanceof Function) {
++      } else if (_disabledDates instanceof Function) {
+         disabledDates = _disabledDates;
+       }
+     }
+     return { disabledDates };
+-  }
++  };
+ 
+   updateMinMaxRanges = (_minRangeDuration, _maxRangeDuration) => {
+     let minRangeDuration = [];
+@@ -191,12 +200,12 @@ export default class CalendarPicker extends Component {
+ 
+     if (_minRangeDuration) {
+       if (Array.isArray(_minRangeDuration)) {
+-        _minRangeDuration.map(mrd => {
++        _minRangeDuration.map((mrd) => {
+           let thisDate = moment(mrd.date);
+           thisDate.set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+           minRangeDuration.push({
+             date: thisDate.valueOf(),
+-            minDuration: mrd.minDuration
++            minDuration: mrd.minDuration,
+           });
+         });
+       } else {
+@@ -206,22 +215,22 @@ export default class CalendarPicker extends Component {
+ 
+     if (_maxRangeDuration) {
+       if (Array.isArray(_maxRangeDuration)) {
+-        _maxRangeDuration.map(mrd => {
++        _maxRangeDuration.map((mrd) => {
+           let thisDate = moment(mrd.date);
+           thisDate.set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+           maxRangeDuration.push({
+             date: thisDate.valueOf(),
+-            maxDuration: mrd.maxDuration
++            maxDuration: mrd.maxDuration,
+           });
+         });
+       } else {
+         maxRangeDuration = _maxRangeDuration;
+       }
+     }
+-    return {minRangeDuration, maxRangeDuration};
+-  }
++    return { minRangeDuration, maxRangeDuration };
++  };
+ 
+-  handleOnPressDay = ({year, month, day}) => {
++  handleOnPressDay = ({ year, month, day }) => {
+     const {
+       selectedStartDate: prevSelectedStartDate,
+       selectedEndDate: prevSelectedEndDate,
+@@ -241,48 +250,66 @@ export default class CalendarPicker extends Component {
+     const date = moment({ year, month, day, hour: 12 });
+ 
+     if (allowRangeSelection && prevSelectedStartDate && !prevSelectedEndDate) {
+-      if (date.isSameOrAfter(prevSelectedStartDate, 'day')) {
++      if (date.isSameOrAfter(prevSelectedStartDate, "day")) {
+         const selectedStartDate = prevSelectedStartDate;
+         const selectedEndDate = date;
+         this.setState({
+           selectedEndDate,
+-          renderMonthParams: this.createMonthProps({...this.state, selectedStartDate, selectedEndDate}),
++          renderMonthParams: this.createMonthProps({
++            ...this.state,
++            selectedStartDate,
++            selectedEndDate,
++          }),
+         });
+         // Sync end date with parent
+         onDateChange(date, Utils.END_DATE);
+-      }
+-      else if (allowBackwardRangeSelect) { // date is before selectedStartDate
++      } else if (allowBackwardRangeSelect) {
++        // date is before selectedStartDate
+         // Flip dates so that start is always before end.
+         const selectedEndDate = prevSelectedStartDate.clone();
+         const selectedStartDate = date;
+-        this.setState({
+-          selectedStartDate,
+-          selectedEndDate,
+-          renderMonthParams: this.createMonthProps({...this.state, selectedStartDate, selectedEndDate}),
+-        }, () => {
+-          // Sync both start and end dates with parent *after* state update.
+-          onDateChange(this.state.selectedStartDate, Utils.START_DATE);
+-          onDateChange(this.state.selectedEndDate, Utils.END_DATE);
+-        });
++        this.setState(
++          {
++            selectedStartDate,
++            selectedEndDate,
++            renderMonthParams: this.createMonthProps({
++              ...this.state,
++              selectedStartDate,
++              selectedEndDate,
++            }),
++          },
++          () => {
++            // Sync both start and end dates with parent *after* state update.
++            onDateChange(this.state.selectedStartDate, Utils.START_DATE);
++            onDateChange(this.state.selectedEndDate, Utils.END_DATE);
++          },
++        );
+       }
+     } else {
+       const syncEndDate = !!prevSelectedEndDate;
+       const selectedStartDate = date;
+       const selectedEndDate = null;
+-      this.setState({
+-        selectedStartDate,
+-        selectedEndDate,
+-        renderMonthParams: this.createMonthProps({...this.state, selectedStartDate, selectedEndDate}),
+-      }, () => {
+-        // Sync start date with parent *after* state update.
+-        onDateChange(this.state.selectedStartDate, Utils.START_DATE);
+-        if (syncEndDate) {
+-          // sync end date with parent - must be cleared if previously set.
+-          onDateChange(null, Utils.END_DATE);
+-        }
+-      });
++      this.setState(
++        {
++          selectedStartDate,
++          selectedEndDate,
++          renderMonthParams: this.createMonthProps({
++            ...this.state,
++            selectedStartDate,
++            selectedEndDate,
++          }),
++        },
++        () => {
++          // Sync start date with parent *after* state update.
++          onDateChange(this.state.selectedStartDate, Utils.START_DATE);
++          if (syncEndDate) {
++            // sync end date with parent - must be cleared if previously set.
++            onDateChange(null, Utils.END_DATE);
++          }
++        },
++      );
+     }
+-  }
++  };
+ 
+   handleOnPressPrevious = () => {
+     const { currentMonth, currentYear } = this.state;
+@@ -295,8 +322,8 @@ export default class CalendarPicker extends Component {
+       year--;
+     }
+     const scrollFinisher = this.props.scrollable && this.scroller.scrollLeft;
+-    this.handleOnPressFinisher({year, month: previousMonth, scrollFinisher});
+-  }
++    this.handleOnPressFinisher({ year, month: previousMonth, scrollFinisher });
++  };
+ 
+   handleOnPressNext = () => {
+     const { currentMonth, currentYear } = this.state;
+@@ -309,52 +336,53 @@ export default class CalendarPicker extends Component {
+       year++;
+     }
+     const scrollFinisher = this.props.scrollable && this.scroller.scrollRight;
+-    this.handleOnPressFinisher({year, month: nextMonth, scrollFinisher});
+-  }
++    this.handleOnPressFinisher({ year, month: nextMonth, scrollFinisher });
++  };
+ 
+-  handleOnPressFinisher = ({year, month, scrollFinisher, extraState}) => {
++  handleOnPressFinisher = ({ year, month, scrollFinisher, extraState }) => {
+     if (scrollFinisher) {
+       scrollFinisher();
+-    }
+-    else {
++    } else {
+       const currentMonth = parseInt(month);
+       const currentYear = parseInt(year);
+       const renderMonthParams = extraState || {
+-        renderMonthParams: {...this.state.renderMonthParams, month, year}
++        renderMonthParams: { ...this.state.renderMonthParams, month, year },
+       };
+       this.setState({ currentMonth, currentYear, ...renderMonthParams });
+     }
+-    const currentMonthYear = moment({year, month, hour: 12});
++    const currentMonthYear = moment({ year, month, hour: 12 });
+     this.props.onMonthChange && this.props.onMonthChange(currentMonthYear);
+-  }
++  };
+ 
+   handleOnPressYear = () => {
+     this.setState({
+-      currentView: 'years'
++      currentView: "years",
+     });
+-  }
++  };
+ 
+   handleOnPressMonth = () => {
+     this.setState({
+-      currentView: 'months'
++      currentView: "months",
+     });
+-  }
++  };
+ 
+-  handleOnSelectMonthYear = ({month, year}) => {
++  handleOnSelectMonthYear = ({ month, year }) => {
+     const currentYear = year;
+     const currentMonth = month;
+-    const scrollableState = this.props.scrollable ? {
+-      ...this.createMonths(this.props, {currentYear, currentMonth}),
+-    } : {};
++    const scrollableState = this.props.scrollable
++      ? {
++          ...this.createMonths(this.props, { currentYear, currentMonth }),
++        }
++      : {};
+ 
+     const extraState = {
+-      renderMonthParams: {...this.state.renderMonthParams, month, year},
+-      currentView: 'days',
++      renderMonthParams: { ...this.state.renderMonthParams, month, year },
++      currentView: "days",
+       ...scrollableState,
+     };
+ 
+-    this.handleOnPressFinisher({month, year, extraState});
+-  }
++    this.handleOnPressFinisher({ month, year, extraState });
++  };
+ 
+   resetSelections = () => {
+     this.setState((state) => ({
+@@ -364,11 +392,11 @@ export default class CalendarPicker extends Component {
+         ...state.renderMonthParams,
+         selectedStartDate: null,
+         selectedEndDate: null,
+-      }
++      },
+     }));
+-  }
++  };
+ 
+-  createMonthProps = state => {
++  createMonthProps = (state) => {
+     return {
+       onPressDay: this.handleOnPressDay,
+       month: state.currentMonth,
+@@ -399,19 +427,14 @@ export default class CalendarPicker extends Component {
+       selectedRangeEndStyle: this.props.selectedRangeEndStyle,
+       customDatesStyles: this.props.customDatesStyles,
+     };
+-  }
++  };
+ 
+-  createMonths = (props, {currentMonth, currentYear}) => {
++  createMonths = (props, { currentMonth, currentYear }) => {
+     if (!props.scrollable) {
+       return [];
+     }
+ 
+-    const {
+-      initialDate,
+-      minDate,
+-      maxDate,
+-      restrictMonthNavigation,
+-    } = props;
++    const { initialDate, minDate, maxDate, restrictMonthNavigation,renderDate } = props;
+ 
+     let monthsList = [];
+     let numMonths = this.numMonthsScroll;
+@@ -419,20 +442,32 @@ export default class CalendarPicker extends Component {
+ 
+     // Center start month in scroller.  Visible month is either the initialDate
+     // prop, or the current month & year that has been selected.
+-    let _initialDate = Number.isInteger(currentMonth) && Number.isInteger(currentYear) &&
+-        moment({ year: currentYear, month: currentMonth, hour: 12 });
+-    _initialDate = _initialDate || initialDate;
+-    let firstScrollerMonth = _initialDate.clone().subtract(numMonths/2, 'months');
+-    if (minDate && restrictMonthNavigation && firstScrollerMonth.isBefore(minDate, 'month')) {
++    let _initialDate =
++      Number.isInteger(currentMonth) &&
++      Number.isInteger(currentYear) &&
++      moment({ year: currentYear, month: currentMonth, hour: 12 });
++    _initialDate = _initialDate || renderDate;
++    let firstScrollerMonth = _initialDate
++      .clone()
++      .subtract(numMonths / 2, "months");
++    if (
++      minDate &&
++      restrictMonthNavigation &&
++      firstScrollerMonth.isBefore(minDate, "month")
++    ) {
+       firstScrollerMonth = moment(minDate);
+     }
+ 
+     for (let i = 0; i < numMonths; i++) {
+-      let month = firstScrollerMonth.clone().add(i, 'months');
+-      if (maxDate && restrictMonthNavigation && month.isAfter(maxDate, 'month')) {
++      let month = firstScrollerMonth.clone().add(i, "months");
++      if (
++        maxDate &&
++        restrictMonthNavigation &&
++        month.isAfter(maxDate, "month")
++      ) {
+         break;
+       }
+-      if (month.isSame(_initialDate, 'month')) {
++      if (month.isSame(_initialDate, "month")) {
+         initialScrollerIndex = i;
+       }
+       monthsList.push(month);
+@@ -442,12 +477,10 @@ export default class CalendarPicker extends Component {
+       monthsList,
+       initialScrollerIndex,
+     };
+-  }
++  };
+ 
+   renderMonth(props) {
+-    return (
+-      <DaysGridView {...props} />
+-    );
++    return <DaysGridView {...props} />;
+   }
+ 
+   render() {
+@@ -490,106 +523,79 @@ export default class CalendarPicker extends Component {
+       scrollable,
+       horizontal,
+     } = this.props;
+-
+     let content;
+     switch (currentView) {
+-    case 'months':
+-      content = (
+-        <MonthSelector
+-          styles={styles}
+-          textStyle={textStyle}
+-          title={selectMonthTitle}
+-          currentYear={currentYear}
+-          months={months}
+-          minDate={minDate}
+-          maxDate={maxDate}
+-          onSelectMonth={this.handleOnSelectMonthYear}
+-          headingLevel={headingLevel}
+-        />
+-      );
+-      break;
+-    case 'years':
+-      content = (
+-        <YearSelector
+-          styles={styles}
+-          textStyle={textStyle}
+-          title={selectYearTitle}
+-          initialDate={moment(initialDate)}
+-          currentMonth={currentMonth}
+-          currentYear={currentYear}
+-          minDate={minDate}
+-          maxDate={maxDate}
+-          restrictNavigation={restrictMonthNavigation}
+-          previousComponent={previousComponent}
+-          nextComponent={nextComponent}
+-          previousTitle={previousTitle}
+-          nextTitle={nextTitle}
+-          previousTitleStyle={previousTitleStyle}
+-          nextTitleStyle={nextTitleStyle}
+-          onSelectYear={this.handleOnSelectMonthYear}
+-          headingLevel={headingLevel}
+-        />
+-      );
+-      break;
+-    default:
+-      content = (
+-        <View styles={styles.calendar}>
+-          <HeaderControls
++      case "months":
++        content = (
++          <MonthSelector
+             styles={styles}
+-            currentMonth={currentMonth}
++            textStyle={textStyle}
++            title={selectMonthTitle}
+             currentYear={currentYear}
+-            initialDate={moment(initialDate)}
+-            onPressPrevious={this.handleOnPressPrevious}
+-            onPressNext={this.handleOnPressNext}
+-            onPressMonth={this.handleOnPressMonth}
+-            onPressYear={this.handleOnPressYear}
+             months={months}
+-            previousComponent={previousComponent}
+-            nextComponent={nextComponent}
+-            previousTitle={previousTitle}
+-            nextTitle={nextTitle}
+-            previousTitleStyle={previousTitleStyle}
+-            nextTitleStyle={nextTitleStyle}
+-            monthTitleStyle={monthTitleStyle}
+-            yearTitleStyle={yearTitleStyle}
+-            textStyle={textStyle}
+-            restrictMonthNavigation={restrictMonthNavigation}
+             minDate={minDate}
+             maxDate={maxDate}
++            onSelectMonth={this.handleOnSelectMonthYear}
+             headingLevel={headingLevel}
+-            monthYearHeaderWrapperStyle={monthYearHeaderWrapperStyle}
+-            headerWrapperStyle={headerWrapperStyle}
+           />
+-          <Weekdays
++        );
++        break;
++      case "years":
++        content = (
++          <YearSelector
+             styles={styles}
+-            firstDay={startFromMonday ? 1 : firstDay}
++            textStyle={textStyle}
++            title={selectYearTitle}
++            initialDate={moment(initialDate)}
+             currentMonth={currentMonth}
+             currentYear={currentYear}
+-            weekdays={weekdays}
+-            textStyle={textStyle}
+-            dayLabelsWrapper={dayLabelsWrapper}
+-            customDayHeaderStyles={customDayHeaderStyles}
++            minDate={minDate}
++            maxDate={maxDate}
++            restrictNavigation={restrictMonthNavigation}
++            previousComponent={previousComponent}
++            nextComponent={nextComponent}
++            previousTitle={previousTitle}
++            nextTitle={nextTitle}
++            previousTitleStyle={previousTitleStyle}
++            nextTitleStyle={nextTitleStyle}
++            onSelectYear={this.handleOnSelectMonthYear}
++            headingLevel={headingLevel}
+           />
+-          { scrollable ?
+-            <Scroller
+-              ref={scroller => this.scroller = scroller}
+-              data={monthsList}
+-              renderMonth={this.renderMonth}
+-              renderMonthParams={renderMonthParams}
+-              maxSimultaneousMonths={this.numMonthsScroll}
+-              initialRenderIndex={initialScrollerIndex}
+-              minDate={minDate}
+-              maxDate={maxDate}
+-              restrictMonthNavigation={restrictMonthNavigation}
+-              updateMonthYear={this.updateMonthYear}
+-              onMonthChange={onMonthChange}
+-              horizontal={horizontal}
++        );
++        break;
++      default:
++        content = (
++          <View styles={styles.calendar}>
++            <Weekdays
++              styles={styles}
++              firstDay={startFromMonday ? 1 : firstDay}
++              currentMonth={currentMonth}
++              currentYear={currentYear}
++              weekdays={weekdays}
++              textStyle={textStyle}
++              dayLabelsWrapper={dayLabelsWrapper}
++              customDayHeaderStyles={customDayHeaderStyles}
+             />
+-            :
+-            this.renderMonth(renderMonthParams)
+-          }
+-        </View>
+-      );
++            {scrollable ? (        
++              <Scroller
++                ref={(scroller) => (this.scroller = scroller)}
++                data={monthsList}
++                renderMonth={this.renderMonth}
++                renderMonthParams={renderMonthParams}
++                maxSimultaneousMonths={this.numMonthsScroll}
++                initialRenderIndex={initialScrollerIndex}
++                minDate={minDate}
++                maxDate={maxDate}
++                restrictMonthNavigation={restrictMonthNavigation}
++                updateMonthYear={this.updateMonthYear}
++                onMonthChange={onMonthChange}
++                horizontal={horizontal}
++              />
++            ) : (
++              this.renderMonth(renderMonthParams)
++            )}
++          </View>
++        );
+     }
+ 
+     return content;

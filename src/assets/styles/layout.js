@@ -1,0 +1,371 @@
+import {Platform, StyleSheet} from 'react-native';
+import {Var} from './var'; //스타일용변수
+
+const lyaoutStyles = StyleSheet.create({
+  //공통 레이아웃
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  containerBlack: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  flex1: {
+    flex: 1,
+  },
+  centerPadding: {
+    paddingHorizontal: Var.pdH,
+  },
+  centerH: {
+    paddingHorizontal: Var.pdH,
+    flex: 1,
+  },
+  menuHeaderPadding: {
+    paddingHorizontal: Var.pdH,
+  },
+  centerHV: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  centerV: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  relative: {
+    position: 'relative',
+  },
+  hotelListFooter: {width: '100%', paddingHorizontal: 12},
+  flexRowStart2: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    flexWrap: 'nowrap',
+  },
+  flexRowStart: {
+    flexDirection: 'row',
+    width: '90%',
+  },
+  flexRowCenter: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+  },
+  flexRowSpace: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+  },
+  posRight: {
+    marginLeft: 'auto',
+  },
+  txtRight: {
+    textAlign: 'right',
+  },
+  boardTop24: {
+    paddingTop: 24,
+  },
+  boardTop10: {
+    paddingTop: 10,
+  },
+  mgTop10: {
+    marginTop: 10,
+  },
+  detailWrap: {
+    paddingTop: 24,
+    paddingBottom: 24,
+    paddingHorizontal: Var.pdH,
+    borderStyle: 'solid',
+    borderTopWidth: 5,
+    borderColor: '#eff4fe',
+  },
+  detailWrapTop: {
+    paddingTop: 30,
+    borderTopWidth: 0,
+  },
+  pageBottom: {
+    paddingBottom: 30,
+  },
+  pageBottom24: {
+    paddingBottom: 24,
+  },
+  paddingWrap: {
+    paddingHorizontal: Var.pdH,
+    paddingTop: 24,
+  },
+  // tab
+  tab: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    borderStyle: 'solid',
+    borderBottomWidth: 1,
+    borderBottomColor: '#c9c9c9',
+    paddingHorizontal: Var.pdH,
+    backgroundColor: '#fff',
+  },
+  margins: {marginLeft: 5, marginTop: 5},
+  link: {
+    paddingVertical: 15,
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  linkTxt: {
+    fontSize: 15,
+    fontFamily: Var.defaultFontBold,
+    lineHeight: 20,
+    letterSpacing: -0.7,
+    color: '#b7b7b7',
+    textAlign: 'center',
+  },
+  loginText: {
+    fontSize: 30,
+    fontFamily: Var.defaultFontBold,
+    letterSpacing: -0.7,
+    color: '#000000',
+    textAlign: 'center',
+    paddingVertical: 50,
+  },
+  isSelected: {
+    borderStyle: 'solid',
+    borderBottomWidth: 2,
+    borderBottomColor: '#000',
+  },
+  isSelectedTxt: {
+    color: '#222133',
+  },
+  tabContents: {
+    marginTop: 18,
+  },
+
+  // 마감, 종료 bg
+  bgFinish: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    opacity: 0.74,
+    borderRadius: 20,
+    backgroundColor: '#222133',
+    zIndex: 3,
+  },
+  bgFinishTxt: {
+    fontSize: 13,
+    color: '#fff',
+  },
+  // No data
+  noplanImg: {
+    width: 72,
+    aspectRatio: 148 / 85,
+    resizeMode: 'cover',
+    marginBottom: 23,
+  },
+  commentTxt: {
+    marginTop: 5,
+    marginBottom: 50,
+    fontSize: 15,
+    fontFamily: Var.defaultFontBold,
+    lineHeight: 18,
+    letterSpacing: 0,
+    color: '#707070',
+    textAlign: 'center',
+  },
+  icoBlack: {
+    minWidth: 60,
+    paddingHorizontal: 8,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#222133',
+  },
+  icoBlackTxt: {
+    fontSize: 12,
+    lineHeight: 24,
+    letterSpacing: -0.5,
+    textAlign: 'center',
+    color: '#fff',
+  },
+  noContWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Var.pdH,
+    paddingTop: 100,
+  },
+  // modal
+  modalTitWrap: {
+    flexDirection: 'row',
+    marginBottom: 15,
+  },
+  modalTitCenter: {
+    justifyContent: 'center',
+  },
+  modalTit: {
+    fontSize: 17,
+    lineHeight: 22,
+    letterSpacing: 0,
+    fontFamily: Var.defaultFontMedium,
+  },
+  modalIcoQuestion: {
+    width: 22,
+    height: 22,
+    marginRight: 6,
+    aspectRatio: 1 / 1,
+    resizeMode: 'contain',
+  },
+  modalWrap: {
+    width: '100%',
+  },
+  modalContent: {
+    paddingBottom: 14,
+  },
+  modalItem: {
+    marginBottom: 14,
+  },
+  BtnModalPayOk: {
+    width: '80%',
+  },
+  roomView: {
+    paddingTop: 30,
+    paddingHorizontal: Var.pdH,
+    paddingTop: 15,
+    paddingBottom: 10,
+    borderStyle: 'solid',
+    borderColor: '#eff4fe',
+  },
+  filtersContainer: {flexDirection: 'row', flexWrap: 'wrap', marginTop: 10},
+  flatListBottom: {height: 35, width: '100%'},
+  citiesContainer: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 5,
+  },
+  flexDirWithRow: {flexDirection: 'row'},
+  menuHeaderDimension: {flexDirection: 'row', justifyContent: 'space-between'},
+  searchView: {
+    position: 'absolute',
+    top: 45,
+    width: '100%',
+    backgroundColor: '#000000',
+    opacity: 0.7,
+    borderRadius: 12,
+  },
+  headerComp: {
+    width: '100%',
+    borderWidth: 1,
+    borderColor: 'grey',
+    borderRadius: 5,
+    marginBottom: 8,
+    flexDirection: 'row',
+    paddingTop: 5,
+    paddingBottom: 8,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+  },
+  scrolledHeaderView: {
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    backgroundColor: '#fff',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#B2BEB5',
+    width: '100%',
+    alignSelf: 'center',
+  },
+  unScrolledheaderView: {
+    paddingTop: 10,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+  },
+  termsModal: {
+    minWidth: '90%',
+    width: '90%',
+    maxHeight: '90%',
+    margin: 20,
+    marginBottom: 40,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    paddingBottom: Platform.OS === 'android' ? 45 : 20,
+    paddingHorizontal: 18,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    zIndex: 10,
+    position: 'relative',
+  },
+  modalMainView: {flex: 1, alignContent: 'center', justifyContent: 'center'},
+  smokingView: {
+    flexDirection: 'row',
+    marginTop: 10,
+    marginLeft: 10,
+    alignItems: 'center',
+  },
+  smokingTouchable: {flexDirection: 'row', alignItems: 'center'},
+  iconCircle: {
+    width: 25,
+    height: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F2F2F2',
+    borderRadius: 40,
+    marginRight: 2,
+  },
+  paginationWrap: {
+    paddingBottom: 30,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pagination: {
+    width: 12,
+    height: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStyle: 'solid',
+    borderColor: '#fff',
+    borderWidth: 1,
+    borderRadius: 12,
+    marginHorizontal: 4,
+  },
+  paginationActive: {
+    backgroundColor: '#fff',
+    borderWidth: 0,
+  },
+  searchBarWrapper: {
+    // borderWidth: 0.2,
+    borderColor: '#777',
+    zIndex: 999,
+    // margin: 5,
+    // borderRadius: 10,
+    position: 'absolute',
+    // flexDirection: 'row',
+    width: '100%',
+    // alignItems: 'center',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    backgroundColor: 'white',
+    elevation: 3,
+  },
+  themeItem: {
+    paddingHorizontal: 25,
+    paddingVertical: 10,
+    borderWidth: 1,
+    marginRight: 10,
+    marginTop: 10,
+    borderRadius: 10,
+  },
+});
+
+export default lyaoutStyles;

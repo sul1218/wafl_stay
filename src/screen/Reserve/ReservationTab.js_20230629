@@ -1,0 +1,83 @@
+import React, {useEffect, useState} from 'react';
+import {SafeAreaView} from 'react-native';
+import {useTranslation} from 'react-i18next';
+import Header from '../../components/Inc/HeaderComponent'; //header component
+import SubTabs from '../../components/Inc/subTabs';
+import {reservationTab} from '../Mypage/utils';
+import VisitPlan from './VisitPlan';
+import ReservationPlan from '../Mypage/ReserveList';
+import {RefundDetails} from './components/ReservationTab/RefundDetails';
+import {myPageCreators} from '../Mypage/redux/myPage.action';
+import {useDispatch, useSelector} from 'react-redux';
+import {resetAllPersistedStates} from '../../utils/resetPersistedStates';
+import {useNavigation} from '@react-navigation/native';
+import {loginCreators} from '../Member/Login/redux/login.action';
+
+export default function ReservationTab() {
+  const {t} = useTranslation();
+  const navigation = useNavigation();
+  const [selectedTab, setSelectedTab] = useState(t('common:planToVisit'));
+  const [selectedStartDate, setSelectedStartDate] = useState('');
+  const [selectedEndDate, setSelectedEndDate] = useState('');
+  const [firstTime, setFirstTime] = useState(true);
+  const {loginUser, refreshToken} = useSelector(state => state.user);
+
+  const dispatch = useDispatch();
+  const getMyList = value => {
+    {
+      refreshToken?.messageCode === 202
+        ? dispatch(
+            myPageCreators.bookingList({
+              data: {
+                list_type: value,
+                start_date: selectedStartDate,
+                end_date: selectedEndDate,
+              },
+            }),
+          )
+        : resetAllPersistedStates(dispatch, navigation);
+    }
+  };
+  const logOut = async () => {
+    await dispatch(
+      loginCreators.userRefreshToken({
+        refresh: loginUser?.refreshToken,
+      }),
+    );
+  };
+
+  useEffect(() => {
+    if (firstTime) {
+      getMyList('RV10');
+    }
+    logOut();
+  }, []);
+
+  return (
+    <SafeAreaView style={{width: '100%', flex: 1}}>
+      <Header title={t('common:reservationConfirm')} route={'Tab1'} />
+      <>
+        <SubTabs
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+          tab={reservationTab(t)}
+          getMyList={getMyList}
+          setFirstTime={setFirstTime}
+        />
+        {selectedTab === t('common:planToVisit') ? (
+          <ReservationPlan
+            setSelectedStartDate={setSelectedStartDate}
+            selectedStartDate={selectedStartDate}
+            setSelectedEndDate={setSelectedEndDate}
+            selectedEndDate={selectedEndDate}
+            getMyList={getMyList}
+          />
+        ) : selectedTab === t('common:historyOfVisitCompletion') ? (
+          <VisitPlan />
+        ) : selectedTab === t('common:refundCompletedDetail') ? (
+          <RefundDetails />
+        ) : null}
+      </>
+    </SafeAreaView>
+  );
+}
